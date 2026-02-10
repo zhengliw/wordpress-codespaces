@@ -1,0 +1,29 @@
+services:
+  wordpress:
+    depends_on:
+      - mariadb
+    image: wordpress:latest
+    volumes:
+      - wordpress-webroot:/var/www/html
+    ports:
+      - 80:80
+    env_file: .env
+    environment:
+      - WORDPRESS_DB_HOST=mariadb:3306
+      - WORDPRESS_DB_NAME=wordpress
+      - WORDPRESS_DB_USER=wordpress
+      - WORDPRESS_DB_PASSWORD=${MARIADB_PASSWORD}
+      - WORDPRESS_DEBUG=1
+      - WORDPRESS_CONFIG_EXTRA=define('WP_HOME', '${WORDPRESS_URL}'); define('WP_SITEURL', '${WORDPRESS_URL}');
+  mariadb:
+    image: mariadb:latest
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    env_file: .env
+    environment:
+      - MARIADB_DATABASE=wordpress
+      - MARIADB_USER=wordpress
+
+volumes:
+  wordpress-webroot:
+  mariadb-data:
